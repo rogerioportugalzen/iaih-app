@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Iaih · Seu filho já usa IA?</title>
-<meta name="description" content="Missões curtas em que crianças de 9 a 12 anos aprendem inteligência artificial brincando: como ela funciona, quando confiar e como usar com cuidado. Beta gratuito com 20 vagas.">
+<meta name="description" content="Missões curtas em que crianças de 9 a 12 anos aprendem inteligência artificial brincando: como ela funciona, quando confiar e como usar com cuidado. Cadastro grátis, vagas limitadas.">
 <link rel="canonical" href="https://iaih.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iaih.app/">
 <meta property="og:title" content="Iaih · Seu filho já usa IA?">
-<meta property="og:description" content="Missões curtas com a Duda e o Tagarela para crianças de 9 a 12 anos. Beta gratuito com 20 vagas.">
+<meta property="og:description" content="Missões curtas com a Duda e o Tagarela para crianças de 9 a 12 anos. Cadastro grátis, vagas limitadas.">
 <meta property="og:image" content="https://iaih.app/a/og.jpg">
 <meta name="theme-color" content="#1A1033">
 <link rel="icon" href="a/icone.svg" type="image/svg+xml">
@@ -138,8 +138,8 @@ footer a{color:#fff}
       <span class="pill cap">Para crianças de 9 a 12 anos</span>
       <h1>Seu filho já usa IA?<br><em>Agora ele vai aprender a usar bem.</em></h1>
       <p class="sub">No Iaih, a criança aprende inteligência artificial brincando: entende como ela funciona, descobre quando dá para confiar, usa a IA a favor dela e conhece os cuidados que fazem diferença. Tudo em missões curtas com a Duda e o Tagarela.</p>
-      <a class="btn" href="#beta" data-ev="cta_hero">Quero ser beta tester →</a>
-      <span class="mini">Só 20 famílias no beta · grátis · sem anúncios</span>
+      <a class="btn" href="https://app.iaih.app/" target="_blank" rel="noopener" data-ev="cta_hero">Criar conta grátis →</a>
+      <span class="mini">Grátis · vagas limitadas · sem anúncios</span>
     </div>
     <img class="duo" src="a/duda_tag.webp" alt="Duda, a coruja detetive, e Tagarela, o papagaio robô">
   </div>
@@ -199,7 +199,7 @@ footer a{color:#fff}
         <li><span>2</span>A roleta das palavras, para ver como a IA monta uma resposta por dentro.</li>
         <li><span>3</span>Um minijogo de detetive: abrir pistas e carimbar verdade ou invenção.</li>
       </ul>
-      <a class="btn" href="#beta" data-ev="cta_missao" style="background:#fff">Quero testar com meu filho →</a>
+      <a class="btn" href="https://app.iaih.app/" target="_blank" rel="noopener" data-ev="cta_missao" style="background:#fff">Quero testar com meu filho →</a>
     </div>
   </div>
 </section>
@@ -229,8 +229,8 @@ footer a{color:#fff}
     <h2>Perguntas dos pais</h2>
     <div class="qs">
       <details open><summary>Para qual idade é o Iaih?</summary><p>Para crianças de 9 a 12 anos, do 4º ao 7º ano.</p></details>
-      <details><summary>Como funciona o beta?</summary><p>Estamos abrindo 20 vagas para famílias testarem o Iaih antes de todo mundo. Você pede a sua vaga, nós enviamos um código pessoal e você cria a conta no app com ele. Em troca, só pedimos sua opinião.</p></details>
-      <details><summary>Quanto custa?</summary><p>Para as famílias do beta é grátis. Avisaremos antes de qualquer cobrança.</p></details>
+      <details><summary>Como funciona o cadastro?</summary><p>Você cria a conta do responsável no app com nome, e-mail, celular e senha, e confirma pelo link que chega no e-mail. Depois cadastra a criança e ela já pode jogar. As vagas gratuitas são limitadas; quando acabam, você entra na lista de espera.</p></details>
+      <details><summary>Quanto custa?</summary><p>Para quem garantir uma das vagas gratuitas agora, é grátis. Avisaremos antes de qualquer cobrança.</p></details>
       <details><summary>Precisa instalar alguma coisa?</summary><p>Não. Funciona no navegador do celular, do tablet ou do computador.</p></details>
       <details><summary>A criança conversa com uma IA de verdade?</summary><p>Não. As conversas são roteirizadas e seguras. Ela aprende como a IA funciona sem ficar exposta a ela.</p></details>
       <details><summary>Quanto tempo leva cada missão?</summary><p>Cerca de 10 minutos.</p></details>
@@ -241,20 +241,21 @@ footer a{color:#fff}
 <section class="fim" id="beta">
     <div class="in">
     <div class="tx">
-      <span class="cap">Beta tester</span>
-      <h2>Quer ser uma das 20 famílias do beta?</h2>
-      <p class="vg" id="vagas">Peça sua vaga. Enviamos o código pelo WhatsApp ou por e-mail.</p>
-      <form id="fbeta" class="fb" novalidate>
+      <span class="cap">Vagas gratuitas</span>
+      <h2>Crie a sua conta grátis</h2>
+      <p class="vg" id="vagas">As vagas gratuitas são limitadas. Crie a conta no app e confirme o seu e-mail.</p>
+      <a class="btn" id="bcria" href="https://app.iaih.app/" target="_blank" rel="noopener" data-ev="cta_final" style="background:#fff">Criar conta grátis →</a>
+      <form id="fbeta" class="fb" novalidate hidden>
         <label>Seu nome<input name="nome" required autocomplete="name"></label>
         <label>Seu e-mail<input name="email" type="email" required autocomplete="email"></label>
         <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" placeholder="(11) 99999 9999" autocomplete="tel"></label>
         <label>Idade da criança<select name="idade" required><option value="">Escolha</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
         <label class="ck"><input type="checkbox" name="ok" required> <span>Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>. Sou o responsável pela criança.</span></label>
         <p class="er" id="ber" hidden></p>
-        <button class="btn" type="submit" style="background:#fff">Pedir minha vaga →</button>
+        <button class="btn" type="submit" style="background:#fff">Entrar na lista de espera →</button>
       </form>
-      <div class="ok" id="bok" hidden><h3>Pedido recebido!</h3><p>Vamos analisar e enviar seu código em breve. Fique de olho no WhatsApp e no e-mail.</p></div>
-      <a class="ja" href="https://app.iaih.app/" target="_blank" rel="noopener" data-ev="entrar">Já tenho código ou conta →</a>
+      <div class="ok" id="bok" hidden><h3>Você está na lista!</h3><p>Assim que abrirmos novas vagas, avisamos pelo WhatsApp ou pelo e-mail.</p></div>
+      <a class="ja" href="https://app.iaih.app/" target="_blank" rel="noopener" data-ev="entrar">Já tenho conta →</a>
     </div>
     <img src="a/duda_acena.webp" alt="Duda acenando">
   </div>
@@ -272,14 +273,14 @@ function ev(n){try{window.gtag&&gtag('event',n);window.fbq&&fbq('trackCustom',n)
 document.addEventListener('click',function(e){var a=e.target.closest('[data-ev]');a&&ev(a.dataset.ev)});
 var SBU='https://kkxcuynpfxextptvntvn.supabase.co/rest/v1/',SBK='sb_publishable_Xy1bZLaYTpoBFDyet2LFWw_mt1Mf8rr',H={'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'};
 fetch(SBU+'rpc/vagas_restantes',{method:'POST',headers:H,body:'{}'}).then(function(r){return r.json()}).then(function(n){if(typeof n!=='number')return;var v=document.getElementById('vagas');
- v.innerHTML=n>0?'Restam <b>'+n+' de 20</b> vagas. Peça a sua e enviamos o código pelo WhatsApp ou por e-mail.':'As 20 vagas foram preenchidas. Deixe seu contato para a lista de espera.'}).catch(function(){});
+ if(n>0){v.innerHTML='Restam <b>'+n+(n===1?' vaga gratuita':' vagas gratuitas')+'</b>. Crie a conta no app e confirme o seu e-mail.'}else{v.innerHTML='As vagas gratuitas foram preenchidas. Deixe seu contato para a lista de espera.';document.getElementById('bcria').hidden=true;document.getElementById('fbeta').hidden=false}}).catch(function(){});
 var fb=document.getElementById('fbeta');fb&&fb.addEventListener('submit',function(e){e.preventDefault();var f=fb.elements,er=document.getElementById('ber'),b=fb.querySelector('button');
  function erro(m){er.textContent=m;er.hidden=false}
  var em=f.email.value.trim();if(!f.nome.value.trim())return erro('Escreva seu nome.');if(!/^\S+@\S+\.\S+$/.test(em))return erro('Confira o e-mail.');if(!f.idade.value)return erro('Escolha a idade da criança.');if(!f.ok.checked)return erro('Para continuar, aceite a política de privacidade.');
  er.hidden=true;b.disabled=true;b.textContent='Enviando…';
  fetch(SBU+'pedidos',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({origem:'landing',nome:f.nome.value.trim(),email:em.toLowerCase(),whatsapp:f.whatsapp.value.trim()||null,idade:+f.idade.value})})
- .then(function(r){if(!r.ok)throw 0;fb.hidden=true;document.getElementById('bok').hidden=false;ev('pedido_beta');try{window.fbq&&fbq('track','Lead')}catch(x){}})
- .catch(function(){b.disabled=false;b.textContent='Pedir minha vaga →';erro('Não conseguimos enviar agora. Tente de novo ou escreva para contato@iaih.app.')})});
+ .then(function(r){if(!r.ok)throw 0;fb.hidden=true;document.getElementById('bok').hidden=false;ev('lista_espera');try{window.fbq&&fbq('track','Lead')}catch(x){}})
+ .catch(function(){b.disabled=false;b.textContent='Entrar na lista de espera →';erro('Não conseguimos enviar agora. Tente de novo ou escreva para contato@iaih.app.')})});
 
 function liga(){
  if(C.ga4){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+C.ga4;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.ga4)}
