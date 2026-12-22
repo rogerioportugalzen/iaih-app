@@ -94,18 +94,18 @@ async function carregar(){
   D={pedidos:p.data,perfis:f.data,estado:e.data,config:g.data||{vagas_total:0},restantes:v.data};
 }
 
-function msgVaga(nome){return `Olá, ${String(nome||"").split(" ")[0]}! Abrimos novas vagas gratuitas no Iaih. Crie a conta do responsável em ${APP} e confirme o e-mail para começar. Até já!`}
+function msgVaga(nome){return `Olá, ${String(nome||"").split(" ")[0]}! O cadastro do Iaih está aberto para você, e é grátis. Crie a conta do responsável em ${APP} e confirme o e-mail para começar. Até já!`}
 function zap(n){n=String(n||"").replace(/\D/g,"");if(n&&n.length<=11)n="55"+n;return n}
 
 function vEspera(){
-  if(!D.pedidos.length)return`<div class="card vazio">Ninguém na lista de espera. Ela recebe contatos quando as vagas acabam.</div>`;
+  if(!D.pedidos.length)return`<div class="card vazio">Ninguém na lista de espera. Ela recebe contatos quando o cadastro está em pausa.</div>`;
   return`<div class="lista">${D.pedidos.map(p=>{const m=msgVaga(p.nome);
     return`<div class="item"><div class="l1"><span class="nm">${esc(p.nome)}</span><span><span class="tag t-${p.status}">${p.status==="novo"?"Aguardando":p.status==="aprovado"?"Avisado":"Arquivado"}</span></span></div>
     <div class="mut">${esc(p.email)}${p.whatsapp?" · "+esc(p.whatsapp):""}${p.idade?" · criança de "+p.idade+" anos":""} · ${p.origem==="landing"?"pela landing":"pelo app"} · ${dt(p.criado_em)}</div>
     ${p.mensagem?`<div>${esc(p.mensagem)}</div>`:""}
     ${p.status==="novo"?`<div class="acoes">
       ${p.whatsapp?`<a class="btn sm lime" target="_blank" rel="noopener" href="https://wa.me/${zap(p.whatsapp)}?text=${encodeURIComponent(m)}">Avisar pelo WhatsApp</a>`:""}
-      <a class="btn sm w" href="mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent("Abrimos novas vagas no Iaih")}&body=${encodeURIComponent(m)}">Avisar por e-mail</a>
+      <a class="btn sm w" href="mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent("Seu acesso ao Iaih está liberado")}&body=${encodeURIComponent(m)}">Avisar por e-mail</a>
       <button class="btn sm w" data-cp="${esc(m)}">Copiar mensagem</button>
       <button class="btn sm lime" data-av="${p.id}">Marcar como avisado</button>
       <button class="btn sm no" data-rc="${p.id}">Arquivar</button></div>`:""}
@@ -114,20 +114,32 @@ function vEspera(){
 function vVagas(){
   const usadas=D.perfis.filter(p=>p.papel==="familia").length;
   return`<form class="card" id="fvagas" style="display:grid;gap:12px;max-width:520px">
-    <h2>Limite de vagas gratuitas</h2>
-    <p class="mut" style="margin:0">Cada família que cria a conta ocupa uma vaga, mesmo antes de confirmar o e-mail. Quando as vagas acabam, o cadastro mostra a lista de espera.</p>
-    <p style="margin:0"><b>${usadas}</b> famílias cadastradas · <b>${D.restantes}</b> vagas livres</p>
-    <label>Total de vagas<input id="vtot" type="number" min="0" max="100000" step="1" value="${D.config.vagas_total}"></label>
+    <h2>Limite interno de cadastros</h2>
+    <p class="mut" style="margin:0">Só você vê este número. Cada família que cria a conta conta para o limite, mesmo antes de confirmar o e-mail. Ao chegar nele, o cadastro mostra uma pausa e guarda os contatos.</p>
+    <p style="margin:0"><b>${usadas}</b> famílias cadastradas · <b>${D.restantes}</b> até o limite</p>
+    <label>Limite de famílias<input id="vtot" type="number" min="0" max="100000" step="1" value="${D.config.vagas_total}"></label>
     <p class="err" id="verr" hidden></p>
     <button class="btn" type="submit">Salvar</button>
     <p class="mut" style="margin:0">Última mudança: ${dt(D.config.atualizado_em)}</p></form>`}
 
+const slug=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40).replace(/^-+|-+$/g,"");
+const fezM1=k=>(k.prog&&k.prog.m1&&(k.prog.m1.stage||0)>=4)||(k.done||[]).length>0;
+function avisoLimite(n){const t=D.config.vagas_total;if(!t||n<t*.8)return"";
+  return`<div class="card" style="background:var(--sun);margin-bottom:14px"><b>${n>=t?"Limite atingido: novos cadastros estão em pausa.":`Perto do limite: ${n} de ${t} famílias.`}</b> Para aumentar, abra a aba Limite.</div>`}
+function vEscolas(fams){const g={};
+  fams.forEach(f=>{const k=f.escola||"",e=D.estado.find(x=>x.user_id===f.id),c=(e&&e.dados&&e.dados.kids)||[];(g[k]=g[k]||{f:0,c:0,m:0});g[k].f++;g[k].c+=c.length;g[k].m+=c.filter(fezM1).length});
+  const ks=Object.keys(g).filter(k=>k).sort((a,b)=>g[b].f-g[a].f);if(g[""])ks.push("");
+  return`<form class="card" id="fesc" style="display:grid;gap:12px;max-width:520px;margin-bottom:14px"><h2>Link de convite</h2>
+    <p class="mut" style="margin:0">Escreva o nome da escola ou do curso e mande o link para eles repassarem às famílias.</p>
+    <label>Nome da escola<input id="enome" type="text" maxlength="60" autocomplete="off"></label>
+    <button class="btn" type="submit">Criar link</button><div id="elink" style="display:grid;gap:10px;justify-items:start"></div></form>
+  <div class="item"><div class="tw"><table><thead><tr><th>Escola</th><th>Famílias</th><th>Crianças</th><th>Missão 1 concluída</th></tr></thead><tbody>${ks.map(k=>`<tr><td><b>${k?esc(k):"Sem convite"}</b></td><td>${g[k].f}</td><td>${g[k].c}</td><td>${g[k].m}</td></tr>`).join("")||`<tr><td colspan="4">Nenhuma família cadastrada ainda.</td></tr>`}</tbody></table></div></div>`}
 function etapa(m){if(!m)return"Não começou";return["Abertura","Abertura","Conversa","Minijogo","Concluída"][Math.min(m.stage||0,4)]}
 function vFamilias(){
   const fams=D.perfis.filter(p=>p.papel==="familia");
   if(!fams.length)return`<div class="card vazio">Nenhuma família cadastrada ainda.</div>`;
   return`<div class="lista">${fams.map(f=>{const e=D.estado.find(x=>x.user_id===f.id),d=e&&e.dados||{},kids=d.kids||[];
-    return`<div class="item"><div class="l1"><span class="nm">${esc(f.nome||"(sem nome)")}</span><span class="mut">${f.grupo==="beta"?"beta com código · ":""}cadastro ${dt(f.criado_em)}</span></div>
+    return`<div class="item"><div class="l1"><span class="nm">${esc(f.nome||"(sem nome)")}</span><span class="mut">${f.escola?"escola: "+esc(f.escola)+" · ":""}cadastro ${dt(f.criado_em)}</span></div>
     <div class="mut">${esc(f.email)}${f.telefone?" · "+esc(f.telefone):""}${e?" · último uso "+dt(e.atualizado_em):" · ainda não usou o app"}</div>
     ${kids.length?`<div class="tw"><table><thead><tr><th>Criança</th><th>Ano</th><th>Missões concluídas</th><th>Missão 1</th></tr></thead><tbody>${kids.map(k=>`<tr><td><b>${esc(k.apelido)}</b></td><td>${esc(k.ano||"")}</td><td>${(k.done||[]).length}</td><td>${etapa(k.prog&&k.prog.m1)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="mut">Nenhuma criança cadastrada ainda.</div>`}
     </div>`}).join("")}</div>`}
@@ -136,9 +148,12 @@ function desenhar(){
   const fams=D.perfis.filter(p=>p.papel==="familia"),espera=D.pedidos.filter(p=>p.status==="novo").length,
     m1=fams.reduce((s,f)=>{const e=D.estado.find(x=>x.user_id===f.id);return s+((e&&e.dados&&e.dados.kids)||[]).filter(k=>(k.prog&&k.prog.m1&&(k.prog.m1.stage||0)>=4)||(k.done||[]).length).length},0);
   $("#app").innerHTML=`<div class="top"><h1>Painel do Iaih</h1><div class="acoes"><button class="btn sm w" id="atu">Atualizar</button><button class="btn sm w" id="sair">Sair</button></div></div>
-  <div class="kpis"><div class="kpi"><b>${fams.length}</b><span>Famílias cadastradas</span></div><div class="kpi"><b>${D.restantes} de ${D.config.vagas_total}</b><span>Vagas livres</span></div><div class="kpi"><b>${m1}</b><span>Crianças com a missão 1 concluída</span></div><div class="kpi"><b>${espera}</b><span>Na lista de espera</span></div></div>
-  <div class="tabs" role="tablist">${[["familias","Famílias"],["espera","Lista de espera"],["vagas","Vagas"]].map(([k,t])=>`<button class="tab" role="tab" aria-selected="${aba===k}" data-aba="${k}">${t}</button>`).join("")}</div>
-  <div id="conteudo">${aba==="espera"?vEspera():aba==="vagas"?vVagas():vFamilias()}</div>`;
+  <div class="kpis"><div class="kpi"><b>${fams.length}</b><span>Famílias cadastradas</span></div><div class="kpi"><b>${fams.length} de ${D.config.vagas_total}</b><span>Uso do limite interno</span></div><div class="kpi"><b>${m1}</b><span>Crianças com a missão 1 concluída</span></div><div class="kpi"><b>${espera}</b><span>Na lista de espera</span></div></div>
+  <div class="tabs" role="tablist">${[["familias","Famílias"],["escolas","Escolas"],["espera","Lista de espera"],["vagas","Limite"]].map(([k,t])=>`<button class="tab" role="tab" aria-selected="${aba===k}" data-aba="${k}">${t}</button>`).join("")}</div>
+  ${avisoLimite(fams.length)}<div id="conteudo">${aba==="escolas"?vEscolas(fams):aba==="espera"?vEspera():aba==="vagas"?vVagas():vFamilias()}</div>`;
+  const fe=$("#fesc");fe&&(fe.onsubmit=ev=>{ev.preventDefault();const s=slug($("#enome").value),o=$("#elink");
+    if(s.length<2){o.innerHTML=`<p class="err">Escreva o nome da escola.</p>`;return}
+    const u="https://iaih.app/?escola="+s;o.innerHTML=`<p style="margin:0"><b>${u}</b></p><button class="btn sm w" type="button" data-cp="${u}">Copiar link</button>`});
   const fv=$("#fvagas");fv&&(fv.onsubmit=async ev=>{ev.preventDefault();const n=parseInt($("#vtot").value,10),er=$("#verr");
     if(!(n>=0)){er.textContent="Escreva um número.";er.hidden=false;return}
     const r=await SB.rpc("definir_vagas",{p_total:n});if(r.error){er.textContent=r.error.message;er.hidden=false;return}await atualizar()});
