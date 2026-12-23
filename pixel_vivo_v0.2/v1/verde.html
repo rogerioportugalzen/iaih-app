@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><style>*{margin:0}body{overflow:hidden;background:#00B140}#px{position:absolute}</style><div id=px></div><script src=../pixel.js></script><script src=roteiro.js></script><script>
+let M,pixel;function inicia(T,vol){M=monta(T,vol);const V=innerHeight>innerWidth;if(V)M.R.pose.forEach(p=>{for(const k of ['ce','cd'])if(p[k]>85&&p[k]<125)p[k]=132;for(const k of ['oe','od'])if(p[k]>12&&p[k]<19)p[k]=12});const _=0,W=innerWidth,H=innerHeight,w=V?1130:1140,h=w*1060/1120,e=document.getElementById('px');e.style.cssText=`width:${w}px;height:${h}px;left:${(W-w)/2}px;top:${H-h+14}px`;pixel=Pixel.criar(e,{solto:true});return M.dur}
+const desenha=t=>{pixel.tocar(M.R,t)};
+</script>
