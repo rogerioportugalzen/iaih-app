@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:Chewy;src:url(fontes/chewy-latin-400-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#4a27c4}
+#q{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#3b22a8,#5a30e6 34%,#7446ff 62%,#9a5cff 82%)}
+#q>*{position:absolute}#ceu,#n1,#n2,#n3{inset:0;width:100%;height:100%}
+#lg{background:#FFF6E0;border:7px solid #1A1033;border-radius:34px;padding:16px 30px;line-height:0}
+#bal{background:#FFF6E0;border:8px solid #1A1033;border-radius:54px;box-shadow:14px 14px 0 #1A1033;font:400 92px/1.08 Chewy;color:#1A1033;padding:54px 62px;transform-origin:var(--ox) var(--oy)}
+#bal b{font-weight:400;color:#6B2BE8}#bal i{font-style:normal;opacity:0}#bal svg{position:absolute;overflow:visible}
+</style><body><div id=q><svg id=ceu></svg><img id=esq src=esq.webp><img id=dir src=dir.webp><svg id=n1></svg><div id=px></div><svg id=n3></svg><div id=lg><img src=logo.svg style="width:190px"></div><div id=bal><svg id=rabo width=120 height=120><path/></svg><span id=tx></span></div></div>
+<script src=pixel.js></script><script src=roteiro.js></script><script>
+const V=innerHeight>innerWidth,W=innerWidth,H=innerHeight,$=i=>document.getElementById(i);
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
+const EST=Array.from({length:V?46:40},()=>({x:rnd()*W,y:rnd()*H*.72,k:rnd(),c:['#FFD23F','#5CE8FF','#FF7AC8'][rnd()*3|0],p:rnd()*6}));
+function nuv(y,r,n,c1,c2,s,o){let d='';const L=W+500;for(let i=0;i<=n;i++){const x=-250+L*i/n,q=r*(.72+.5*Math.abs(Math.sin(i*2.3+s)));d+=`M${x-q} ${y-22*Math.abs(Math.sin(i*1.7+s))}a${q} ${q} 0 1 0 ${2*q} 0a${q} ${q} 0 1 0 ${-2*q} 0`}
+ return `<defs><linearGradient id=g${s} x1=0 y1=0 x2=0 y2=1 gradientUnits=userSpaceOnUse gradientTransform="translate(0 ${y-r}) scale(1 ${H-y+r})"><stop stop-color="${c1}"/><stop offset=1 stop-color="${c2}"/></linearGradient></defs><g fill="url(#g${s})"><path d="${d}"/><rect x="-500" y="${y-r*.3}" width="${W+1000}" height="${H-y+r+90}"/></g>`}
+$('n1').innerHTML=nuv(H-(V?330:210),V?120:115,V?8:13,'#FFA6E2','#FF8CDE',1)+nuv(H-(V?200:120),V?115:105,V?8:13,'#FF96E0','#FF7ADA',2);
+$('n3').innerHTML=nuv(H-(V?60:26),V?84:74,V?9:17,'#FFB4E6','#FF70D6',3);
+const G1=[...$('n1').querySelectorAll('g')],G3=$('n3').querySelector('g');
+const px=$('px'),PW=V?1130:1090,PH=PW*1060/1120;px.style.cssText=`width:${PW}px;height:${PH}px;left:${V?540-PW/2:1330-PW/2}px;top:${V?H-PH+10:H-PH+24}px`;
+const pixel=Pixel.criar(px,{solto:true});
+const b=$('bal');b.style.cssText=V?'left:50%;width:max-content;max-width:930px;bottom:'+(H-735)+'px;--ox:50%;--oy:110%;text-align:center;font-size:104px':'right:1050px;width:max-content;max-width:790px;top:47%;--ox:110%;--oy:50%';
+$('rabo').style.cssText=V?'left:calc(50% - 56px);bottom:-112px':'right:-112px;top:calc(50% - 60px)';
+$('rabo').firstChild.setAttribute('d',V?'M0 -2 L60 104 L112 -2':'M-2 0 L104 74 L-2 104');$('rabo').firstChild.setAttribute('style','fill:#FFF6E0;stroke:#1A1033;stroke-width:8;stroke-linejoin:round');
+$('lg').style.cssText=V?'left:50%;top:110px;transform:translateX(-50%)':'left:70px;top:60px';
+let at=-1;
+function desenha(t){
+ $('ceu').innerHTML=EST.map(e=>{const o=.35+.65*Math.abs(Math.sin(t*1.3+e.p)),z=6+e.k*8,y=e.y-t*(3+e.k*5);return e.k>.5?`<path d="M${e.x-z} ${y-z/3}h${z*2/3}v${-z*2/3}h${z*2/3}v${z*2/3}h${z*2/3}v${z*2/3}h${-z*2/3}v${z*2/3}h${-z*2/3}v${-z*2/3}h${-z*2/3}z" fill="${e.c}" opacity="${o}"/>`:`<rect x="${e.x}" y="${y}" width="${z}" height="${z}" fill="${e.c}" opacity="${o}"/>`}).join('');
+ const s=pixel.tocar(R,t),cx=s.cab*1.4;
+ $('esq').style.transform=`translate(${(V?-215:-40)+cx*.8}px,${(V?640:-10)+Math.sin(t*.8)*9}px)`;$('dir').style.transform=`translate(${(V?W-330:W-470)+cx*.8}px,${(V?760:-10)+Math.sin(t*.8+2)*9}px)`;
+ G1[0].setAttribute('transform',`translate(${-t*9+cx} 0)`);G1[1].setAttribute('transform',`translate(${t*12+cx*2} 0)`);G3.setAttribute('transform',`translate(${-t*20+cx*3} ${Math.sin(t)*5})`);
+ let k=-1;FALAS.forEach((f,i)=>{if(t>=f[0]-.12)k=i});const fim=k>=0?(FALAS[k+1]?FALAS[k+1][0]-.3:DUR-.15):0;
+ if(k<0){b.style.opacity=0;return}const f=FALAS[k];
+ if(at!==k){at=k;let key=0;$('tx').innerHTML=f[2].split(' ').map(w=>{const h=/\*/.test(w);w=w.replace(/\*/g,'');const m=w.match(/^(.*?)([.!?]*)$/);return `<i>${h?`<b>${m[1]}</b>${m[2]}`:w}</i>`}).join(' ')}
+ const u=Math.min(1,(t-f[0]+.12)/.28),e=1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),sa=Math.max(0,Math.min(1,(t-fim)/.16));
+ b.style.opacity=sa>=1?0:1;b.style.transform=`${V?'translateX(-50%) ':'translateY(-50%) '}scale(${Math.max(.01,e*(1-sa))}) rotate(${Math.sin(t*1.5)*.8}deg)`;
+ const ws=[...$('tx').querySelectorAll('i')],n=ws.length;ws.forEach((w,i)=>w.style.opacity=Math.max(0,Math.min(1,(t-f[0]-(f[1]-f[0])*i/n*.92)/.1+.3)));
+}
+document.fonts.load('90px Chewy').then(()=>{desenha(0);window.pronto=1});
+</script>
