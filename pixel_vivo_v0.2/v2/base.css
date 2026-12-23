@@ -1,0 +1,11 @@
+@font-face{font-family:Chewy;src:url(../fontes/chewy-latin-400-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#4a27c4}
+#q{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#3b22a8,#5a30e6 34%,#7446ff 62%,#9a5cff 82%)}
+#q>*{position:absolute}#ceu,#n1,#n3{inset:0;width:100%;height:100%}
+#esq,#dir{line-height:0}#gl,#gc{position:absolute;border-radius:50%;mix-blend-mode:screen}
+#gl{left:200px;top:160px;width:240px;height:240px;background:radial-gradient(#c9f6ff,#5ce8ff88 45%,#5ce8ff00 70%)}
+#gc{left:90px;top:170px;width:230px;height:230px;background:radial-gradient(#ffe89a,#ffb83c77 45%,#ffb83c00 70%)}
+#lg{background:#FFF6E0;border:7px solid #1A1033;border-radius:34px;padding:16px 30px;line-height:0}
+#bal{background:#FFF6E0;border:8px solid #1A1033;border-radius:54px;box-shadow:14px 14px 0 #1A1033;font:400 88px/1.08 Chewy;color:#1A1033;padding:50px 60px;text-wrap:balance;transform-origin:var(--ox) var(--oy)}
+#bal b{font-weight:400;color:#6B2BE8}#bal i{font-style:normal;opacity:0}#bal svg{position:absolute;overflow:visible}
+#site{left:50%;z-index:3;background:#FFD23F;border:9px solid #1A1033;border-radius:60px;box-shadow:12px 12px 0 #1A1033;font:400 118px/1 Chewy;color:#1A1033;padding:22px 64px 30px;white-space:nowrap}
