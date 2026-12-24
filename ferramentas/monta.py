@@ -99,6 +99,7 @@ if(k&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(functi
 </script>
 '''
 i=s.rindex('</html>');s=s[:i]+js+s[i:]
+s=s.replace('whatsapp:""','whatsapp:"5521975079812"',1)
 open(R+'site/index.html','w').write(s)
 # pixel: no celular, sem cursor, o olhar passeia sozinho
 j=open('/home/claude/pixel/pixel.js').read()
