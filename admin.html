@@ -83,15 +83,16 @@ function telaLogin(msg){
     await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});err("Se for o e-mail do administrador, o link para criar uma senha nova chega em alguns minutos.")};
 }
 
+async function todosEventos(){const out=[];for(let de=0;;de+=1000){const r=await SB.from("eventos").select("id,user_id,crianca,passo,valor,feito_em").order("recebido_em").order("id").range(de,de+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)return out}}
 async function carregar(){
-  const [p,f,e,g,v]=await Promise.all([
+  const [p,f,e,g,v,cf,ev]=await Promise.all([
     SB.from("pedidos").select("*").order("criado_em",{ascending:false}),
     SB.from("perfis").select("*").order("criado_em",{ascending:false}),
     SB.from("estado").select("user_id,dados,atualizado_em"),
     SB.from("config").select("vagas_total,atualizado_em").eq("id",1).maybeSingle(),
-    SB.rpc("vagas_restantes")]);
-  for(const r of [p,f,e,g,v]) if(r.error) throw r.error;
-  D={pedidos:p.data,perfis:f.data,estado:e.data,config:g.data||{vagas_total:0},restantes:v.data};
+    SB.rpc("vagas_restantes"),SB.rpc("contas_confirmadas"),todosEventos()]);
+  for(const r of [p,f,e,g,v,cf]) if(r.error) throw r.error;
+  D={pedidos:p.data,perfis:f.data,estado:e.data,config:g.data||{vagas_total:0},restantes:v.data,conf:new Set((cf.data||[]).map(x=>x.user_id)),eventos:ev};
 }
 
 function msgVaga(nome){return `Olá, ${String(nome||"").split(" ")[0]}! O cadastro do Iaih está aberto para você, e é grátis. Crie a conta do responsável em ${APP} e confirme o e-mail para começar. Até já!`}
@@ -129,19 +130,47 @@ function avisoLimite(n){const t=D.config.vagas_total;if(!t||n<t*.8)return"";
 function vEscolas(fams){const g={};
   fams.forEach(f=>{const k=f.escola||"",e=D.estado.find(x=>x.user_id===f.id),c=(e&&e.dados&&e.dados.kids)||[];(g[k]=g[k]||{f:0,c:0,m:0});g[k].f++;g[k].c+=c.length;g[k].m+=c.filter(fezM1).length});
   const ks=Object.keys(g).filter(k=>k).sort((a,b)=>g[b].f-g[a].f);if(g[""])ks.push("");
-  return`<form class="card" id="fesc" style="display:grid;gap:12px;max-width:520px;margin-bottom:14px"><h2>Link de convite</h2>
+  return vConvites()+`<form class="card" id="fesc" style="display:grid;gap:12px;max-width:520px;margin-bottom:14px"><h2>Link de convite</h2>
     <p class="mut" style="margin:0">Escreva o nome da escola ou do curso e mande o link para eles repassarem às famílias.</p>
     <label>Nome da escola<input id="enome" type="text" maxlength="60" autocomplete="off"></label>
     <button class="btn" type="submit">Criar link</button><div id="elink" style="display:grid;gap:10px;justify-items:start"></div></form>
   <div class="item"><div class="tw"><table><thead><tr><th>Escola</th><th>Famílias</th><th>Crianças</th><th>Missão 1 concluída</th></tr></thead><tbody>${ks.map(k=>`<tr><td><b>${k?esc(k):"Sem convite"}</b></td><td>${g[k].f}</td><td>${g[k].c}</td><td>${g[k].m}</td></tr>`).join("")||`<tr><td colspan="4">Nenhuma família cadastrada ainda.</td></tr>`}</tbody></table></div></div>`}
-function etapa(m){if(!m)return"Não começou";return["Abertura","Abertura","Conversa","Minijogo","Concluída"][Math.min(m.stage||0,4)]}
+const ORIG={conhecido:"conhecido",indicacao:"indicação"},FT={dias:"0",origem:"",escola:""};
+function pct(a,b){return b?Math.round(100*a/b)+"%":"0%"}
+function vTeste(){
+  const todas=D.perfis.filter(p=>p.papel==="familia"),lim=+FT.dias?Date.now()-FT.dias*864e5:0,
+    fams=todas.filter(p=>!p.conta_teste&&(!lim||new Date(p.criado_em)>=lim)&&(!FT.origem||(p.origem||"sem")===FT.origem)&&(!FT.escola||p.escola===FT.escola)),
+    ids=new Set(fams.map(p=>p.id)),evs=D.eventos.filter(e=>ids.has(e.user_id)),est=new Map(D.estado.map(e=>[e.user_id,e.dados||{}])),
+    kids=[];fams.forEach(f=>((est.get(f.id)||{}).kids||[]).forEach(k=>kids.push({f:f.id,k})));
+  const niv=x=>fezM1(x.k)?4:Math.min((x.k.prog&&x.k.prog.m1&&x.k.prog.m1.stage)||0,4),
+    c=[["Criança cadastrada",kids.length],["Pixel pronto",kids.filter(x=>x.k.avSet||niv(x)>0).length],["Começou a missão 1",kids.filter(x=>niv(x)>=1).length],["Chegou à conversa",kids.filter(x=>niv(x)>=2).length],["Chegou ao minijogo",kids.filter(x=>niv(x)>=3).length],["Concluiu a missão 1",kids.filter(x=>niv(x)>=4).length]],
+    of=f=>(est.get(f.id)||{}).oferta||{},fim=new Set(kids.filter(x=>niv(x)>=4).map(x=>x.f)),
+    r=[["Conta criada",fams.length],["E-mail confirmado",fams.filter(f=>D.conf.has(f.id)).length],["Cadastrou criança",new Set(kids.map(x=>x.f)).size],["Tem criança que concluiu",fim.size],["Viu a oferta",fams.filter(f=>of(f).vista).length],["Respondeu: tenho interesse",fams.filter(f=>of(f).r==="sim").length],["Respondeu: agora não",fams.filter(f=>of(f).r==="nao").length]];
+  const pr={};evs.forEach(e=>{if(e.crianca&&(e.passo==="abertura"||e.passo==="missao_concluida")){const k=e.user_id+e.crianca,o=pr[k]=pr[k]||{},t=+new Date(e.feito_em);if(!o[e.passo]||t<o[e.passo])o[e.passo]=t}});
+  const ts=Object.values(pr).filter(o=>o.abertura&&o.missao_concluida>=o.abertura).map(o=>(o.missao_concluida-o.abertura)/6e4).sort((a,b)=>a-b),
+    med=ts.length?(ts.length%2?ts[(ts.length-1)/2]:(ts[ts.length/2-1]+ts[ts.length/2])/2):null,
+    rep=new Set(evs.filter(e=>e.passo==="missao_repetida").map(e=>e.user_id+e.crianca)).size,
+    tab=(tit,q,l)=>`<div class="item"><h2>${tit}</h2><div class="tw"><table><thead><tr><th>Passo</th><th>${q}</th><th>% do início</th><th>Perdidos desde o passo anterior</th></tr></thead><tbody>${l.map((x,n)=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${pct(x[1],l[0][1])}</td><td>${n&&!/^Respondeu/.test(x[0])?Math.max(0,l[n-1][1]-x[1]):""}</td></tr>`).join("")}</tbody></table></div></div>`,
+    cont=(tit,ops,f)=>`<div class="item"><h2>${tit}</h2>${ops.map(o=>`<div>${o[1]}: <b>${f(o[0])}</b></div>`).join("")}</div>`,
+    sel=(id,ops)=>`<select data-ft="${id}" aria-label="${id}">${ops.map(o=>`<option value="${esc(o[0])}" ${FT[id]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`,
+    vistas=r[4][1];
+  return`<div class="card" style="display:grid;gap:10px;margin-bottom:14px"><div style="display:flex;gap:8px;flex-wrap:wrap">${sel("dias",[["0","Todo o período"],["7","Últimos 7 dias"],["30","Últimos 30 dias"]])}${sel("origem",[["","Todas as origens"],["conhecido","Conhecido"],["indicacao","Indicação"],["sem","Sem origem"]])}${sel("escola",[["","Todas as escolas"],...[...new Set(todas.map(p=>p.escola).filter(Boolean))].sort().map(x=>[x,x])])}</div>
+    <p class="mut" style="margin:0">O período vale para a data de criação da conta. ${todas.filter(p=>p.conta_teste).length} conta(s) de teste fora destes números.</p>
+    <p style="margin:0">Interesse entre quem viu a oferta: <b>${pct(r[5][1],vistas)}</b> (${r[5][1]} de ${vistas})</p>
+    <p style="margin:0">Tempo mediano da missão 1: <b>${med===null?"sem dados":med<1?"menos de 1 minuto":Math.round(med)+" min"}</b> (${ts.length} criança(s) com horário registrado, contando pausas). Repetiram a missão: <b>${rep}</b>, entre quem autorizou o registro de horários.</p></div>
+  <div class="lista">${tab("Crianças","Crianças",c)}${tab("Responsáveis","Responsáveis",r)}
+  ${cont("O que as crianças acharam",[["gostei","Gostei"],["mais_ou_menos","Mais ou menos"],["nao_gostei","Não gostei"]],v=>kids.filter(x=>x.k.op===v).length)}
+  ${cont("O que mais pesou para o responsável",[["preco","O preço"],["tema","O tema"],["filho","Se a criança gostou"],["escola","Prefiro pela escola"]],v=>fams.filter(f=>of(f).m===v).length)}</div>`}
+function vConvites(){return`<div class="card" style="display:grid;gap:10px;max-width:520px;margin-bottom:14px"><h2>Convite para famílias</h2><p class="mut" style="margin:0">Use um link para quem você conhece e outro para quem chegou por indicação. Assim dá para comparar os dois grupos.</p>${Object.keys(ORIG).map(o=>`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm w" type="button" data-cp="https://iaih.app/?origem=${o}">Copiar link: ${ORIG[o]}</button></div>`).join("")}</div>`}
+function etapa(m,k){if(k&&fezM1(k))return"Concluída";if(!m)return"Não começou";return["Abertura","Abertura","Conversa","Minijogo","Concluída"][Math.min(m.stage||0,4)]}
 function vFamilias(){
   const fams=D.perfis.filter(p=>p.papel==="familia");
   if(!fams.length)return`<div class="card vazio">Nenhuma família cadastrada ainda.</div>`;
   return`<div class="lista">${fams.map(f=>{const e=D.estado.find(x=>x.user_id===f.id),d=e&&e.dados||{},kids=d.kids||[];
     return`<div class="item"><div class="l1"><span class="nm">${esc(f.nome||"(sem nome)")}</span><span class="mut">${f.escola?"escola: "+esc(f.escola)+" · ":""}cadastro ${dt(f.criado_em)}</span></div>
-    <div class="mut">${esc(f.email)}${f.telefone?" · "+esc(f.telefone):""}${e?" · último uso "+dt(e.atualizado_em):" · ainda não usou o app"}</div>
-    ${kids.length?`<div class="tw"><table><thead><tr><th>Criança</th><th>Ano</th><th>Missões concluídas</th><th>Missão 1</th></tr></thead><tbody>${kids.map(k=>`<tr><td><b>${esc(k.apelido)}</b></td><td>${esc(k.ano||"")}</td><td>${(k.done||[]).length}</td><td>${etapa(k.prog&&k.prog.m1)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="mut">Nenhuma criança cadastrada ainda.</div>`}
+    <div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-teste="${f.id}" ${f.conta_teste?"checked":""}> Conta de teste (fora dos números da aba Teste)</label></div>
+    <div class="mut">${f.origem?"origem: "+ORIG[f.origem]+" · ":""}${esc(f.email)}${f.telefone?" · "+esc(f.telefone):""}${e?" · último uso "+dt(e.atualizado_em):" · ainda não usou o app"}</div>
+    ${kids.length?`<div class="tw"><table><thead><tr><th>Criança</th><th>Ano</th><th>Missões concluídas</th><th>Missão 1</th></tr></thead><tbody>${kids.map(k=>`<tr><td><b>${esc(k.apelido)}</b></td><td>${esc(k.ano||"")}</td><td>${(k.done||[]).length}</td><td>${etapa(k.prog&&k.prog.m1,k)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="mut">Nenhuma criança cadastrada ainda.</div>`}
     </div>`}).join("")}</div>`}
 
 function desenhar(){
@@ -149,8 +178,8 @@ function desenhar(){
     m1=fams.reduce((s,f)=>{const e=D.estado.find(x=>x.user_id===f.id);return s+((e&&e.dados&&e.dados.kids)||[]).filter(k=>(k.prog&&k.prog.m1&&(k.prog.m1.stage||0)>=4)||(k.done||[]).length).length},0);
   $("#app").innerHTML=`<div class="top"><h1>Painel do Iaih</h1><div class="acoes"><button class="btn sm w" id="atu">Atualizar</button><button class="btn sm w" id="sair">Sair</button></div></div>
   <div class="kpis"><div class="kpi"><b>${fams.length}</b><span>Famílias cadastradas</span></div><div class="kpi"><b>${fams.length} de ${D.config.vagas_total}</b><span>Uso do limite interno</span></div><div class="kpi"><b>${m1}</b><span>Crianças com a missão 1 concluída</span></div><div class="kpi"><b>${espera}</b><span>Na lista de espera</span></div></div>
-  <div class="tabs" role="tablist">${[["familias","Famílias"],["escolas","Escolas"],["espera","Lista de espera"],["vagas","Limite"]].map(([k,t])=>`<button class="tab" role="tab" aria-selected="${aba===k}" data-aba="${k}">${t}</button>`).join("")}</div>
-  ${avisoLimite(fams.length)}<div id="conteudo">${aba==="escolas"?vEscolas(fams):aba==="espera"?vEspera():aba==="vagas"?vVagas():vFamilias()}</div>`;
+  <div class="tabs" role="tablist">${[["familias","Famílias"],["teste","Teste"],["escolas","Convites"],["espera","Lista de espera"],["vagas","Limite"]].map(([k,t])=>`<button class="tab" role="tab" aria-selected="${aba===k}" data-aba="${k}">${t}</button>`).join("")}</div>
+  ${avisoLimite(fams.length)}<div id="conteudo">${aba==="teste"?vTeste():aba==="escolas"?vEscolas(fams):aba==="espera"?vEspera():aba==="vagas"?vVagas():vFamilias()}</div>`;
   const fe=$("#fesc");fe&&(fe.onsubmit=ev=>{ev.preventDefault();const s=slug($("#enome").value),o=$("#elink");
     if(s.length<2){o.innerHTML=`<p class="err">Escreva o nome da escola.</p>`;return}
     const u="https://iaih.app/?escola="+s;o.innerHTML=`<p style="margin:0"><b>${u}</b></p><button class="btn sm w" type="button" data-cp="${u}">Copiar link</button>`});
@@ -169,6 +198,9 @@ document.addEventListener("click",async e=>{
     const r=await SB.from("pedidos").update({status:"recusado",atualizado_em:new Date().toISOString()}).eq("id",t.dataset.rc);if(r.error)return alertar(r.error.message);await atualizar();return}
   if(t.dataset.cp){try{await navigator.clipboard.writeText(t.dataset.cp);t.textContent="Copiado"}catch(x){t.textContent="Não deu para copiar"}}
 });
+document.addEventListener("change",async e=>{const t=e.target;
+  if(t.dataset.ft){FT[t.dataset.ft]=t.value;return desenhar()}
+  if(t.dataset.teste){t.disabled=true;const r=await SB.rpc("marcar_conta_teste",{p_conta:t.dataset.teste,p_teste:t.checked});if(r.error){t.checked=!t.checked;t.disabled=false;return alertar(r.error.message)}await atualizar()}});
 function alertar(m){const c=$("#conteudo");c&&c.insertAdjacentHTML("afterbegin",`<p class="err">${esc(m)}</p>`)}
 async function atualizar(){try{await carregar();desenhar()}catch(x){$("#app").innerHTML=`<div class="card"><p class="err">Não consegui carregar: ${esc(x.message)}</p><button class="btn sm" onclick="location.reload()">Tentar de novo</button></div>`}}
 async function iniciar(feito){

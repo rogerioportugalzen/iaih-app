@@ -16,7 +16,7 @@
 
 <script>
 /* Preencher para ativar. Vazio = desligado. */
-window.IAIH={whatsapp:"",ga4:"G-TVTCG8LB74",pixel:"1682995433426842"};
+window.IAIH={whatsapp:"5521975079812",ga4:"G-TVTCG8LB74",pixel:"1682995433426842"};
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Gochi+Hand&display=swap">
 <style>
@@ -276,7 +276,10 @@ fetch(SBU+'rpc/cadastro_aberto',{method:'POST',headers:H,body:'{}'}).then(functi
  document.getElementById('vagas').textContent='Fizemos uma pausa nos novos cadastros. Deixe seu contato e avisamos assim que reabrir.';document.getElementById('bcria').hidden=true;document.getElementById('fbeta').hidden=false}).catch(function(){});
 /* Link de convite de escola: leva ?escola=nome para o app */
 var es='';try{es=(new URLSearchParams(location.search).get('escola')||'').toLowerCase()}catch(e){}
-if(/^[a-z0-9-]{2,40}$/.test(es))document.querySelectorAll('a[href^="https://app.iaih.app"]').forEach(function(a){a.href='https://app.iaih.app/?escola='+es});
+if(/^[a-z0-9-]{2,40}$/.test(es))document.querySelectorAll('a[href^="https://app.iaih.app"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('escola',es);a.href=u.toString()});
+/* Origem do convite: leva ?origem= para o app */
+var og='';try{og=(new URLSearchParams(location.search).get('origem')||'').toLowerCase()}catch(e){}
+if(og==='conhecido'||og==='indicacao')document.querySelectorAll('a[href^="https://app.iaih.app"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('origem',og);a.href=u.toString()});
 var fb=document.getElementById('fbeta');fb&&fb.addEventListener('submit',function(e){e.preventDefault();var f=fb.elements,er=document.getElementById('ber'),b=fb.querySelector('button');
  function erro(m){er.textContent=m;er.hidden=false}
  var em=f.email.value.trim();if(!f.nome.value.trim())return erro('Escreva seu nome.');if(!/^\S+@\S+\.\S+$/.test(em))return erro('Confira o e-mail.');if(!f.idade.value)return erro('Escolha a idade da criança.');if(!f.ok.checked)return erro('Para continuar, aceite a política de privacidade.');

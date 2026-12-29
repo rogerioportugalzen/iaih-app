@@ -28,4 +28,6 @@ jobs:
             **/.git*/**
             .github/**
             README.md
+            VERSOES.md
+            banco/**
             site/**
